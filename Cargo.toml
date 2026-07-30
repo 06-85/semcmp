@@ -1,0 +1,13 @@
+[package]
+name = "semcmp"
+version = "0.1.0"
+edition = "2021"
+authors = ["06-85"]
+license = "MIT"
+description = "Compare two semantic versions and print the greater one"
+
+[lib]
+name = "semcmp"
+path = "src/lib.rs"
+
+[dependencies]
