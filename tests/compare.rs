@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use semcmp::Version;
+use semcmp::{Version, VersionIndex};
 
 fn parse(text: &str) -> Version {
     Version::parse(text).expect("expected a valid version")
@@ -64,4 +64,14 @@ fn display_round_trips() {
     for text in ["1.2.3", "1.2.3-rc.1", "1.2.3-rc.1+build.7"] {
         assert_eq!(parse(text).to_string(), text);
     }
+}
+
+#[test]
+fn index_caches_parsed_versions() {
+    let mut index = VersionIndex::new();
+    index.insert("1.2.3").expect("valid");
+    index.insert("1.10.0").expect("valid");
+    assert_eq!(index.len(), 2);
+    assert_eq!(index.greater("1.2.3", "1.10.0"), Some(Ordering::Less));
+    assert!(index.get("9.9.9").is_none());
 }

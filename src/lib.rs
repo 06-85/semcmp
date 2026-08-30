@@ -1,4 +1,5 @@
 use std::cmp::Ordering;
+use std::collections::HashMap;
 use std::fmt;
 
 #[derive(Debug, Clone)]
@@ -173,5 +174,45 @@ fn compare_identifier(left: &str, right: &str) -> Ordering {
         (Some(_), None) => Ordering::Less,
         (None, Some(_)) => Ordering::Greater,
         (None, None) => left.cmp(right),
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct VersionIndex {
+    slots: HashMap<String, Version>,
+}
+
+impl VersionIndex {
+    pub fn new() -> Self {
+        VersionIndex {
+            slots: HashMap::new(),
+        }
+    }
+
+    pub fn insert(&mut self, text: &str) -> Result<&Version, ParseError> {
+        let key = text.trim().to_string();
+        if !self.slots.contains_key(&key) {
+            let parsed = Version::parse(text)?;
+            self.slots.insert(key.clone(), parsed);
+        }
+        Ok(self.slots.get(&key).expect("entry exists after insert"))
+    }
+
+    pub fn get(&self, text: &str) -> Option<&Version> {
+        self.slots.get(text.trim())
+    }
+
+    pub fn greater(&self, left: &str, right: &str) -> Option<Ordering> {
+        let a = self.get(left)?;
+        let b = self.get(right)?;
+        Some(a.cmp(b))
+    }
+
+    pub fn len(&self) -> usize {
+        self.slots.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.slots.is_empty()
     }
 }
